@@ -165,20 +165,26 @@ const both=f=>f+`<g transform="scale(-1 1)">${f}</g>`;
 /* ---------- GPT로 만든 그림 끼우기: images 폴더에 정해진 이름의 PNG가 있으면 그것을, 없으면 코드 그림을 쓴다 ---------- */
 const IMG={};
 /* 올릴 때 publish.py가 실제로 있는 그림 목록을 넣는다. null이면 전부 찾아본다 */
-const LIST=["animals/bear", "animals/cat", "animals/chick", "animals/corgi", "animals/dog", "animals/duck", "animals/frog", "animals/hamster", "animals/otter", "animals/owl", "animals/penguin", "animals/pig", "animals/rabbit", "animals/tit", "animals/turtle", "dish/bake-flour", "dish/bake-none", "dish/bake-rice", "dish/boil-flour", "dish/boil-none", "dish/boil-rice", "dish/fry-flour", "dish/fry-none", "dish/fry-rice", "dish/mix-flour", "dish/mix-none", "dish/mix-rice", "egg/1", "egg/2", "egg/3", "egg/4", "egg/5", "egg/6", "flower/daisy", "flower/hydra", "flower/lily", "flower/rose", "flower/sun", "flower/tulip", "item/apple", "item/ball", "item/banana", "item/berry", "item/brush", "item/carrot", "item/corn", "item/fish", "item/flour", "item/grape", "item/greens", "item/meat", "item/mushroom", "item/noodle", "item/orange", "item/peach", "item/rice", "item/shower", "item/soap"];
+const LIST=["animals/bear", "animals/cat", "animals/chick", "animals/corgi", "animals/dino", "animals/dog", "animals/dragon", "animals/duck", "animals/fox", "animals/frog", "animals/hamster", "animals/koala", "animals/lion", "animals/otter", "animals/owl", "animals/panda", "animals/penguin", "animals/pig", "animals/rabbit", "animals/tiger", "animals/tit", "animals/turtle", "animals/unicorn", "dish/bake-flour", "dish/bake-none", "dish/bake-rice", "dish/boil-flour", "dish/boil-none", "dish/boil-rice", "dish/fry-flour", "dish/fry-none", "dish/fry-rice", "dish/mix-flour", "dish/mix-none", "dish/mix-rice", "egg/1", "egg/2", "egg/3", "egg/4", "egg/5", "egg/6", "flower/daisy", "flower/hydra", "flower/lily", "flower/rose", "flower/sun", "flower/tulip", "item/apple", "item/ball", "item/banana", "item/berry", "item/brush", "item/carrot", "item/corn", "item/fish", "item/flour", "item/grape", "item/greens", "item/meat", "item/mushroom", "item/noodle", "item/orange", "item/peach", "item/rice", "item/shower", "item/soap"];
 /* 강아지 그림 비율에 맞춘 코드 옷의 위치 */
 const FIT={body:'translate(-3 0)',neck:'translate(-3 0) scale(1.05 1)',face:'translate(-3.5 17) scale(1.26)',head:'translate(-3 -8) scale(1.1)'};
 /* 그림마다 눈높이나 몸통이 다르면 여기서 따로 맞춘다 */
 const FITS={
+ fox:{face:'translate(-2 14) scale(1.2)'},panda:{face:'translate(-3 17) scale(1.2)'},tiger:{face:'translate(-2.5 16) scale(1.2)'},
+ koala:{face:'translate(-1.6 24) scale(1.2)',head:'translate(-2 4) scale(1.1)',neck:'translate(-2 5) scale(1.05 1)'},lion:{face:'translate(-1 16) scale(1.2)',neck:'translate(-1 8) scale(1.1 1)'},
+ dino:{face:'translate(-2.5 16) scale(1.2)'},dragon:{face:'translate(-3 13) scale(1.2)'},unicorn:{face:'translate(-4.4 21) scale(1.2)',neck:'translate(-4 3)'},
  bear:{face:'translate(-1 14) scale(1.2)'},chick:{face:'translate(-.6 21) scale(1.26)'},duck:{face:'translate(-2 14) scale(1.2)'},
  frog:{face:'translate(.6 6) scale(1.4)',neck:'translate(0 6) scale(1.05 1)'},pig:{face:'translate(-.6 21) scale(1.26)'},
  hamster:{face:'translate(-1 16) scale(1.22)',body:'translate(-2 0) scale(1.3 1)',neck:'translate(-2 0) scale(1.2 1)',img:'translate(-1 0) scale(1.2 1)'},
  owl:{face:'translate(-2 22) scale(1.2)',neck:'translate(-2 6) scale(1.1 1)'},penguin:{face:'translate(-1.5 21) scale(1.2)',neck:'translate(-1.5 6) scale(1.1 1)'},
- rabbit:{face:'translate(-1 22) scale(1.12)',head:'translate(-1 30) scale(1.05)',body:'translate(-1 0) scale(1 .86)',neck:'translate(-1 12)'},
+ rabbit:{face:'translate(-1 22) scale(1.12)',head:'translate(-1 30) scale(1.05)',body:'translate(-1 0) scale(1 .86)',img:'translate(-1 0)',neck:'translate(-1 12)'},
  turtle:{face:'translate(-2 17) scale(1.22)',neck:'translate(-2 2)'},
  corgi:{face:'translate(-.5 30) scale(1.26)'},otter:{face:'translate(-1 6) scale(1.18)',neck:'translate(-1 -6) scale(1.05 1)'},cat:{face:'translate(-2 22) scale(1.26)'},tit:{face:'translate(-4.5 20) scale(1.26)',body:'translate(-5 0) scale(1.36 1.04)',neck:'translate(-5 -3) scale(1.36 1.04)',img:'translate(-5 0) scale(1.3 1.03)'}};
 const im=(k,x,y,w,h)=>`<image href="${IMG[k]}" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="xMidYMid slice"/>`;
 const full=k=>im(k,-125,-240,250,250),wi=k=>IMG['wear/'+k]&&full('wear/'+k);
+/* 옷 그림은 강아지에게 맞춰 그린 것이므로, 강아지 위치(b)를 기준으로 그 동물 위치(a)까지 얼마나 옮기고 늘릴지 구한다 */
+const tf=t=>{const m=/translate\((\S+) (\S+)\)/.exec(t).slice(1).map(Number),k=(/scale\((\S+?)(?: (\S+))?\)/.exec(t)||[0,1,1]);return [...m,+k[1],+(k[2]||k[1])]};
+const rel=(a,b)=>{const A=tf(a),B=tf(b),x=A[2]/B[2],y=A[3]/B[3];return `translate(${A[0]-B[0]*x} ${A[1]-B[1]*y}) scale(${x} ${y})`};
 const mess=o=>{let g='';
   if(o.dirt)g+=[[-38,-140],[30,-60],[42,-95],[-20,-40],[8,-150]].slice(0,o.dirt).map(([x,y])=>pa(`M${x-9} ${y}q3-9 10-6q9 0 8 7q0 8-9 6q-9 2-9-7Z`,'#8a6a48',0,'opacity=".75"')).join('');
   if(o.foam)g+=o.foam.map(([x,y,r])=>el(x,y,r,r,'#fff',2.5)+el(x-r*.3,y-r*.3,r*.25,r*.25,'#bfe9ff',0)).join('');
@@ -205,7 +211,8 @@ function wearH(w){let g='';for(const z of['face','head'])if(w[z]&&wi(w[z])){g+=w
 function draw(id,o={}){
   const s=SP[id],c=s.c,L=s.limb||c,w=o.wear||{},cl=w.body;let g='';
   const pose=o.sleep?'-sleep':o.open?'-eat':o.sad?'-sad':o.happy?'-happy':'',pic=IMG['animals/'+id+pose]?'animals/'+id+pose:IMG['animals/'+id]?'animals/'+id:'';
-  if(pic){const FI={...FIT,...FITS[id]},at=(k,t,h)=>k?(wi(k)?(FI.img&&t==FI.body?`<g transform="${FI.img}">${h}</g>`:h):`<g transform="${t}">${h}</g>`):'';return full(pic)+at(cl,FI.body,cl&&wearB(cl))+at(w.neck,FI.neck,w.neck&&wearN(w.neck))+at(w.face,FI.face,wearH({face:w.face}))+at(w.head,FI.head,wearH({head:w.head}))+mess(o)}
+  if(pic&&pose)need('animals/'+id+pose);
+  if(pic){const FI={...FIT,...FITS[id]},at=(k,z)=>{if(!k)return '';const h=z=='body'?wearB(k):z=='neck'?wearN(k):wearH({[z]:k});return `<g transform="${wi(k)?rel(z=='body'&&FI.img||FI[z],FIT[z]):FI[z]}">${h}</g>`};return full(pic)+at(cl,'body')+at(w.neck,'neck')+at(w.face,'face')+at(w.head,'head')+mess(o)}
   if(s.bat)g+=both(pa('M30-70C70-130 105-120 118-95C100-92 98-80 100-66C86-72 76-62 72-50C60-58 45-52 30-45Z','#ffb14e'));
   if(s.tail=='long')g+=pa('M40-22C90-15 95-60 78-82','none',17)+`<path d="M40-22C90-15 95-60 78-82" fill="none" stroke="${c}" stroke-width="9" stroke-linecap="round"/>`;
   if(s.tail=='curl')g+=pa('M42-35C75-40 80-70 62-70C50-68 60-50 74-58');
@@ -435,6 +442,7 @@ function hud(){
 }
 function pet(){
   const p=P(),g=$('pt');if(!p||scr=='adopt'||scr=='out'){g.innerHTML='';return}
+  if(IMG['animals/'+p.sp])['-happy','-sleep','-eat','-sad'].forEach(x=>need('animals/'+p.sp+x));
   const low=Math.min(p.food,p.fun,p.clean,p.nrg)<25,b=scr=='bath';
   const o={wear:b?{}:p.wear,sleep:S.sleep,happy:mood=='happy'||mood=='hop',open:mood=='chew'||scr=='park',sad:!mood&&low,dirt:p.clean<70?Math.ceil((70-p.clean)/14):0,foam};
   const k=scr=='park'?.5:scr=='going'?.55:scr=='shop'?.5:size(p),x=scr=='park'?park.x:scr=='shop'?72:200,y=scr=='shop'?466:scr=='park'?440:scr=='going'?425:b?420:S.sleep?442:436;
@@ -619,7 +627,10 @@ function start(d){let l=null;try{l=JSON.parse(localStorage.getItem(KEY))}catch(e
   const v=[l,d?.S].filter(x=>x&&Array.isArray(x.pets)).sort((a,b)=>b.t-a.t)[0];
   if(v){const inv0=S.inv;S={...S,...v};for(const k in FOOD)if(S.inv[k]===undefined)S.inv[k]=inv0[k];if(S.dish)S.dishes.push(typeof S.dish=='string'?{name:'',how:'boil',ing:['noodle','greens','meat']}:S.dish);S.dish=null;S.cur=clamp(S.cur,0,Math.max(0,S.pets.length-1));if(S.pets.length&&S.t)tick(Math.min(28800,Math.max(0,(Date.now()-S.t)/1000)),true)}
   scr=S.pets.length&&!S.pend?'living':'adopt';all()}
-let imT;const probe=k=>{if(LIST&&!LIST.includes(k))return;const i=new Image();i.onload=()=>{IMG[k]=i.src;clearTimeout(imT);imT=setTimeout(()=>all(),80);if(k.startsWith('animals/')&&!k.includes('-'))['-happy','-sleep','-eat','-sad'].forEach(p=>probe(k+p))};i.src='images/'+k+(LIST?'.webp':'.png')};
+let imT;
+/* 표정 그림은 필요한 동물 것만 그때 불러온다 */
+const asked={},need=k=>{if(!IMG[k]&&!asked[k]){asked[k]=1;probe(k)}};
+const probe=k=>{if(LIST&&!LIST.includes(k))return;const i=new Image();i.onload=()=>{IMG[k]=i.src;clearTimeout(imT);imT=setTimeout(()=>all(),80)};i.src='images/'+k+(LIST?'.webp':'.png')};
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({S}));
 hot?.ready?hot.ready(start):start(hot?.data??{});
 [...Object.keys(SP).map(k=>'animals/'+k),...['adopt','kitchen','living','bath','shop','out','park','going'].map(k=>'bg/'+k),...[...Object.keys(FOOD),'soap','shower','brush','ball'].map(k=>'item/'+k),...Object.keys(HOW).flatMap(h=>['flour','rice','none'].map(g=>`dish/${h}-${g}`)),...Object.keys(FL).map(k=>'flower/'+k),...Object.keys(ACC).map(k=>'wear/'+k),...[1,2,3,4,5,6].map(k=>'egg/'+k)].forEach(probe);
