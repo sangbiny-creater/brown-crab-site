@@ -165,7 +165,7 @@ const both=f=>f+`<g transform="scale(-1 1)">${f}</g>`;
 /* ---------- GPT로 만든 그림 끼우기: images 폴더에 정해진 이름의 PNG가 있으면 그것을, 없으면 코드 그림을 쓴다 ---------- */
 const IMG={};
 /* 올릴 때 publish.py가 실제로 있는 그림 목록을 넣는다. null이면 전부 찾아본다 */
-const LIST=["animals/bear", "animals/cat", "animals/chick", "animals/corgi", "animals/dog", "animals/duck", "animals/frog", "animals/hamster", "animals/otter", "animals/owl", "animals/penguin", "animals/pig", "animals/rabbit", "animals/tit", "animals/turtle", "wear/tee"];
+const LIST=["animals/bear", "animals/cat", "animals/chick", "animals/corgi", "animals/dog", "animals/duck", "animals/frog", "animals/hamster", "animals/otter", "animals/owl", "animals/penguin", "animals/pig", "animals/rabbit", "animals/tit", "animals/turtle", "dish/bake-flour", "dish/bake-none", "dish/bake-rice", "dish/boil-flour", "dish/boil-none", "dish/boil-rice", "dish/fry-flour", "dish/fry-none", "dish/fry-rice", "dish/mix-flour", "dish/mix-none", "dish/mix-rice", "egg/1", "egg/2", "egg/3", "egg/4", "egg/5", "egg/6", "flower/daisy", "flower/hydra", "flower/lily", "flower/rose", "flower/sun", "flower/tulip", "item/apple", "item/ball", "item/banana", "item/berry", "item/brush", "item/carrot", "item/corn", "item/fish", "item/flour", "item/grape", "item/greens", "item/meat", "item/mushroom", "item/noodle", "item/orange", "item/peach", "item/rice", "item/shower", "item/soap"];
 /* 강아지 그림 비율에 맞춘 코드 옷의 위치 */
 const FIT={body:'translate(-3 0)',neck:'translate(-3 0) scale(1.05 1)',face:'translate(-3.5 17) scale(1.26)',head:'translate(-3 -8) scale(1.1)'};
 /* 그림마다 눈높이나 몸통이 다르면 여기서 따로 맞춘다 */
@@ -276,7 +276,7 @@ function egg(k,hit=0){const pk='egg/'+(k%6+1),[a,b]=EC[k%6],sh='M0-150C48-150 72
   const p=[()=>[[-30,-95,13],[25,-110,10],[38,-52,15],[-10,-52,11],[-48,-45,10],[8,-20,9]].map(([x,y,r])=>el(x,y,r,r,b,0)).join(''),
    ()=>pa('M-64-78L-43-98L-21-78L0-98L21-78L43-98L64-78M-70-42L-47-60L-23-42L0-60L23-42L47-60L70-42').replaceAll(INK,b).replaceAll('stroke-width="4"','stroke-width="10"'),
    ()=>[[-28,-92],[26,-70],[-24,-32],[14,-118]].map(([x,y])=>pa(`M${x} ${y-15}l4 10 11 1-8 7 3 11-10-6-10 6 3-11-8-7 11-1Z`,b,0)).join('')][k%3]();
-  return (IMG[pk]?im(pk,-80,-155,160,160):pa(sh,a)+p+el(-34,-108,9,19,'#fff',0,'opacity=".7" transform="rotate(25 -34 -108)"'))+(hit>0?pa('M-20-150L-6-124L-24-108L2-90L-10-72','none',5):'')+(hit>1?pa('M-10-72L18-60L6-42M2-90L34-94L46-74L71-80M-24-108L-50-98L-58-74','none',5):'')+(IMG[pk]?'':pa(sh))}
+  return (IMG[pk]?im(pk,-80,-155,160,160):pa(sh,a)+p+el(-34,-108,9,19,'#fff',0,'opacity=".7" transform="rotate(25 -34 -108)"'))+`<g transform="scale(${IMG[pk]?.84:1} 1)">`+(hit>0?pa('M-20-150L-6-124L-24-108L2-90L-10-72','none',5):'')+(hit>1?pa('M-10-72L18-60L6-42M2-90L34-94L46-74L71-80M-24-108L-50-98L-58-74','none',5):'')+'</g>'+(IMG[pk]?'':pa(sh))}
 const IC={
  apple:el(24,28,15,14,'#f0483e',3)+pa('M24 15Q25 8 30 6','none',3)+pa('M26 12Q34 4 39 11Q32 16 26 12Z','#6cc04a',2.5),
  berry:pa('M24 44C10 36 6 24 9 17Q24 9 39 17C42 24 38 36 24 44Z','#f4405f',3)+pa('M10 16L17 19L24 12L31 19L38 16Q32 7 24 9Q16 7 10 16Z','#6cc04a',2.5)+[[17,26],[31,26],[24,31],[20,36],[28,37]].map(([x,y])=>el(x,y,1.5,2,'#ffe7a0',0)).join(''),
@@ -327,7 +327,7 @@ const FL={
  hydra:['수국',()=>el(0,0,19,17,'#6f8df0',3)+[[-9,-5],[2,-9],[10,0],[-3,3],[-10,8],[6,9]].map(([x,y])=>el(x,y,4.5,4.5,'#b9c9ff',1.5)).join('')],
  lily:['백합',()=>petal(6,12,5,11,'#ffc4de')+el(0,0,5,5,'#ff9a3c',2)]
 };
-for(const k in FL){const d=FL[k][1];FL[k][1]=()=>IMG['flower/'+k]?im('flower/'+k,-26,-26,52,52):d()}
+for(const k in FL){const d=FL[k][1];FL[k][1]=()=>IMG['flower/'+k]?im('flower/'+k,-23.5,-23.5,47,47):d()}
 const WRAP={pink:['분홍 포장지','#ff9ec1'],mint:['민트 포장지','#8fe0c2'],kraft:['갈색 포장지','#d9a566']};
 const RIB={red:['빨간 리본','#e8384f'],blue:['파란 리본','#4a78d0'],gold:['노란 리본','#ffc93c']};
 const bow=c=>both(pa('M0 0C10-18 30-16 28-2C28 12 10 14 0 0Z',c,3))+pa('M-2 2L-12 24M2 2L12 24','none',5).replaceAll(INK,c)+el(0,0,6,6,c,3);
@@ -338,6 +338,9 @@ function bouquet(q){const P5=[[0,-92],[-36,-78],[36,-78],[-18,-54],[20,-54]],c=q
 const ico=n=>IMG["item/"+n]?im("item/"+n,0,0,48,48):IC[n];
 const ic=n=>`<svg viewBox="0 0 48 48" aria-hidden="true">${ico(n)}</svg>`;
 /* 요리 그림: 조리법 × (밀가루·쌀·없음) 바탕 위에 넣은 재료를 올린다 */
+const bowlP=[[[24,24],[14,26],[34,26]],.3];
+/* GPT 요리 그림 위에 재료를 올릴 자리와 크기 */
+const PUT={'boil-flour':bowlP,'boil-rice':bowlP,'boil-none':bowlP,'bake-flour':[[[24,22],[12,20],[36,20]],.32],'bake-rice':[[[24,35],[11,31],[37,33]],.32],'bake-none':[[[24,20],[13,25],[35,25]],.42],'fry-flour':[[[24,10],[14,13],[34,13]],.32],'fry-rice':[[[24,12],[13,22],[35,22]],.32],'fry-none':[[[20,19],[11,23],[29,23]],.34],'mix-flour':[[[24,8],[11,35],[37,35]],.28],'mix-rice':[[[16,16],[32,12],[38,31]],.27],'mix-none':[[[10,13],[38,14],[23,32]],.34]};
 const grain=d=>{const a=d.ing.filter(x=>x=='flour').length,b=d.ing.filter(x=>x=='rice').length;return a||b?(a>=b?'flour':'rice'):'none'};
 function dishArt(d){
   const gr=grain(d),top=[...new Set(d.ing.filter(k=>k!='flour'&&k!='rice'))],c=FOOD[top[0]||gr][3],c2=FOOD[top[1]||top[0]||gr][3],key=d.how+'-'+gr;
@@ -358,7 +361,7 @@ function dishArt(d){
    'mix-rice':()=>[plate+pa('M24 7Q28 7 31 13L41 32Q43 39 36 39H12Q5 39 7 32L17 13Q20 7 24 7Z','#fff',2.5)+re(17,29,14,10,1,'#3d5a4a',2),[[24,20],[15,30],[34,30]],.28],
    'mix-none':()=>[pa('M27 14L33 2','none',4)+pa('M10 12H38L34 42Q24 46 14 42Z','#fff',2.5)+pa('M12 19H36L33.4 41Q24 44 14.6 41Z',c,0)+pa('M14 30Q24 34 34.6 30L33.4 41Q24 44 14.6 41Z',c2,0),[[38,13],[10,13],[24,30]],.34]
   }[key]();
-  return (IMG['dish/'+key]?im('dish/'+key,0,0,48,48):B[0])+put(B[1],B[2])}
+  return IMG['dish/'+key]?im('dish/'+key,0,0,48,48)+put(PUT[key][0],PUT[key][1]):B[0]+put(B[1],B[2])}
 const dish=d=>`<svg viewBox="0 0 48 48" aria-hidden="true">${dishArt(d)}</svg>`;
 const accIc=a=>`<svg viewBox="${ACC[a][2]=='body'?'-75 -100 150 112':'-85 -230 170 '+(a=='scarf'?222:150)}" aria-hidden="true">${draw('bear',{wear:{[ACC[a][2]]:a}})}</svg>`;
 
