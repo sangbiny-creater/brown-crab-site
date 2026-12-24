@@ -152,7 +152,7 @@ const FOOD={apple:['사과',5,12,'#f0665e'],berry:['딸기',6,12,'#ff5f7a'],bana
 const HOW={boil:['끓이기','보글보글'],bake:['굽기','노릇노릇'],fry:['부치기','지글지글'],mix:['섞기','조물조물']},MAX=6;
 
 /* 이름, 값, 부위. 부위가 다르면 함께 입을 수 있다 */
-const ACC={tee:['줄무늬 티',60,'body'],dress:['물방울 원피스',90,'body'],overall:['멜빵바지',100,'body'],rain:['노란 우비',120,'body'],hanbok:['한복',200,'body'],ribbon:['리본',40,'head'],straw:['밀짚모자',80,'head'],crown:['왕관',150,'head'],glasses:['안경',50,'face'],scarf:['목도리',60,'neck']};
+const ACC={tee:['줄무늬 티',60,'body'],dress:['물방울 원피스',90,'body'],tux:['턱시도',90,'body'],overall:['멜빵바지',100,'body'],rain:['노란 우비',120,'body'],hanbok:['치마 한복',200,'body'],hanbok2:['바지 한복',200,'body'],ribbon:['리본',40,'head'],ribbon2:['큰 리본',60,'head'],straw:['밀짚모자',80,'head'],crown:['왕관',150,'head'],crown2:['왕자 왕관',150,'head'],glasses:['안경',50,'face'],scarf:['목도리',60,'neck'],bowtie:['나비넥타이',40,'neck']};
 const SLOT={body:'옷',head:'머리',face:'얼굴',neck:'목'};
 
 /* ---------- 그림 ---------- */
@@ -165,7 +165,7 @@ const both=f=>f+`<g transform="scale(-1 1)">${f}</g>`;
 /* ---------- GPT로 만든 그림 끼우기: images 폴더에 정해진 이름의 PNG가 있으면 그것을, 없으면 코드 그림을 쓴다 ---------- */
 const IMG={};
 /* 올릴 때 publish.py가 실제로 있는 그림 목록을 넣는다. null이면 전부 찾아본다 */
-const LIST=["animals/bear", "animals/cat", "animals/chick", "animals/corgi", "animals/dino", "animals/dog", "animals/dragon", "animals/duck", "animals/fox", "animals/frog", "animals/hamster", "animals/koala", "animals/lion", "animals/otter", "animals/owl", "animals/panda", "animals/penguin", "animals/pig", "animals/rabbit", "animals/tiger", "animals/tit", "animals/turtle", "animals/unicorn", "dish/bake-flour", "dish/bake-none", "dish/bake-rice", "dish/boil-flour", "dish/boil-none", "dish/boil-rice", "dish/fry-flour", "dish/fry-none", "dish/fry-rice", "dish/mix-flour", "dish/mix-none", "dish/mix-rice", "egg/1", "egg/2", "egg/3", "egg/4", "egg/5", "egg/6", "flower/daisy", "flower/hydra", "flower/lily", "flower/rose", "flower/sun", "flower/tulip", "item/apple", "item/ball", "item/banana", "item/berry", "item/brush", "item/carrot", "item/corn", "item/fish", "item/flour", "item/grape", "item/greens", "item/meat", "item/mushroom", "item/noodle", "item/orange", "item/peach", "item/rice", "item/shower", "item/soap"];
+const LIST=["animals/bear", "animals/cat", "animals/chick", "animals/corgi", "animals/dino", "animals/dog", "animals/dragon", "animals/duck", "animals/fox", "animals/frog", "animals/hamster", "animals/koala", "animals/lion", "animals/otter", "animals/owl", "animals/panda", "animals/penguin", "animals/pig", "animals/rabbit", "animals/tiger", "animals/tit", "animals/turtle", "animals/unicorn", "dish/bake-flour", "dish/bake-none", "dish/bake-rice", "dish/boil-flour", "dish/boil-none", "dish/boil-rice", "dish/fry-flour", "dish/fry-none", "dish/fry-rice", "dish/mix-flour", "dish/mix-none", "dish/mix-rice", "egg/1", "egg/2", "egg/3", "egg/4", "egg/5", "egg/6", "flower/daisy", "flower/hydra", "flower/lily", "flower/rose", "flower/sun", "flower/tulip", "item/apple", "item/ball", "item/banana", "item/berry", "item/brush", "item/carrot", "item/corn", "item/fish", "item/flour", "item/grape", "item/greens", "item/meat", "item/mushroom", "item/noodle", "item/orange", "item/peach", "item/rice", "item/shower", "item/soap", "wear/bowtie", "wear/crown", "wear/crown2", "wear/dress", "wear/glasses", "wear/hanbok", "wear/hanbok2", "wear/overall", "wear/rain", "wear/ribbon", "wear/ribbon2", "wear/scarf", "wear/straw", "wear/tee", "wear/tux"];
 /* 강아지 그림 비율에 맞춘 코드 옷의 위치 */
 const FIT={body:'translate(-3 0)',neck:'translate(-3 0) scale(1.05 1)',face:'translate(-3.5 17) scale(1.26)',head:'translate(-3 -8) scale(1.1)'};
 /* 그림마다 눈높이나 몸통이 다르면 여기서 따로 맞춘다 */
@@ -181,7 +181,13 @@ const FITS={
  turtle:{face:'translate(-2 17) scale(1.22)',neck:'translate(-2 2)'},
  corgi:{face:'translate(-.5 30) scale(1.26)'},otter:{face:'translate(-1 6) scale(1.18)',neck:'translate(-1 -6) scale(1.05 1)'},cat:{face:'translate(-2 22) scale(1.26)'},tit:{face:'translate(-4.5 20) scale(1.26)',body:'translate(-5 0) scale(1.36 1.04)',neck:'translate(-5 -3) scale(1.36 1.04)',img:'translate(-5 0) scale(1.3 1.03)'}};
 const im=(k,x,y,w,h)=>`<image href="${IMG[k]}" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="xMidYMid slice"/>`;
-const full=k=>im(k,-125,-240,250,250),wi=k=>IMG['wear/'+k]&&full('wear/'+k);
+const full=k=>im(k,-125,-240,250,250);
+/* 소품 그림은 화면 가운데에 크게 그려져 있어서 강아지 몸에 맞는 자리로 옮긴다: [그림 속 가운데 x,y(0~1), 놓을 자리 x,y, 배율] */
+const WP={crown:[.495,.5,-4,-215,.49],crown2:[.5,.515,-4,-221,.49],straw:[.5,.505,-4,-212,.8],ribbon:[.57,.5,36,-200,.42],ribbon2:[.54,.465,36,-202,.42],glasses:[.5,.545,-3.5,-137,.7],scarf:[.495,.705,-1,-56,.76],bowtie:[.5,.66,-3,-73,.5]};
+/* 우비는 모자를 빼고 깃 아래만 보이게 자른다 */
+const RAIN='<clipPath id="rc"><path transform="translate(-125 -240) scale(.19936)" d="M0 1254V850L398 789Q392 716 450 713C505 713 550 764 617 764C685 764 730 713 780 713Q842 716 834 786L1254 850V1254Z"/></clipPath>';
+const wi=k=>{if(!IMG['wear/'+k])return '';const h=full('wear/'+k),p=WP[k];if(k=='rain')return RAIN+`<g clip-path="url(#rc)">${h}</g>`;
+  return p?`<g transform="translate(${p[2]-(p[0]*250-125)*p[4]} ${p[3]-(p[1]*250-240)*p[4]}) scale(${p[4]})">${h}</g>`:h};
 /* 옷 그림은 강아지에게 맞춰 그린 것이므로, 강아지 위치(b)를 기준으로 그 동물 위치(a)까지 얼마나 옮기고 늘릴지 구한다 */
 const tf=t=>{const m=/translate\((\S+) (\S+)\)/.exec(t).slice(1).map(Number),k=(/scale\((\S+?)(?: (\S+))?\)/.exec(t)||[0,1,1]);return [...m,+k[1],+(k[2]||k[1])]};
 const rel=(a,b)=>{const A=tf(a),B=tf(b),x=A[2]/B[2],y=A[3]/B[3];return `translate(${A[0]-B[0]*x} ${A[1]-B[1]*y}) scale(${x} ${y})`};
@@ -195,15 +201,19 @@ function wearB(cl){if(wi(cl))return wi(cl);let g='';
   if(cl=='dress')g+=pa('M-37-76Q0-62 37-76L64-20Q0 4-64-20Z','#ff7fa8')+[[-30,-32],[0,-24],[30,-32],[-16,-50],[16,-50]].map(([x,y])=>el(x,y,5,5,'#fff',0)).join('')+pa('M-41-62Q0-48 41-62','none',3);
   if(cl=='overall')g+=both(pa('M34-80L22-52','none',11)+pa('M34-80L22-52','none',5).replace(INK,'#4a78d0'))+pa('M-26-62H26V-44Q38-42 47-46Q48-14 32-8H-32Q-48-14-47-46Q-38-42-26-44Z','#4a78d0')+pa('M-12-50H12V-36Q0-28-12-36Z','#6f98e6',3)+both(el(21,-56,4,4,'#ffc93c',2));
   if(cl=='rain')g+=pa('M-38-78Q0-62 38-78L58-14Q0 2-58-14Z','#ffd93c')+pa('M0-68V-6','none',3)+[-54,-36,-18].map(y=>el(9,y,4,4,'#fff',2.5)).join('');
+  if(cl=='tux')g+=pa('M-42-46Q0-36 42-46Q52-26 44-8Q26-3 5-8L0-24L-5-8Q-26-3-44-8Q-52-26-42-46Z','#4a4f6e')+pa('M-39-77Q0-62 39-77Q50-60 47-40Q24-28 6-34L0-42L-6-34Q-24-28-47-40Q-50-60-39-77Z','#3d4260')+pa('M-17-70Q0-65 17-70L0-40Z','#fff',2.5)+both(pa('M17-71L25-60L17-58L1-39Z','#6b7196',2.5))+[-58,-49].map(y=>el(0,y,2,2,INK,0)).join('')+pa('M25-48L34-50','none',3).replace(INK,'#ff5a4e');
+  if(cl=='hanbok2')g+=pa('M-44-50Q0-40 44-50Q58-28 50-8Q28-2 6-8L0-24L-6-8Q-28-2-50-8Q-58-28-44-50Z','#cfc6ea')+both(pa('M10-11Q28-6 49-12','none',5).replace(INK,'#4a78d0'))+pa('M-39-77Q0-62 39-77Q50-62 47-44Q0-32-47-44Q-50-62-39-77Z','#bfe3fa')+both(pa('M34-76Q24-71 15-70L4-52V-38Q26-38 44-43Q47-60 34-76Z','#2f4a8f'))+pa('M-15-70L0-54L15-70','none',6).replace(INK,'#fff')+both(el(9,-46,2.5,2.5,'#ffc93c',1.5));
   if(cl=='hanbok')g+=pa('M-40-54Q0-44 40-54Q74-20 60-4Q0 8-60-4Q-74-20-40-54Z','#e8486a')+pa('M-39-77Q0-62 39-77Q50-62 47-48Q0-36-47-48Q-50-62-39-77Z','#ffe58a')+pa('M-20-72L4-50L22-72','none',7).replace(INK,'#fff')+pa('M4-52L-4-20M4-52L14-14','none',6).replace(/#3b2140/g,'#4a78d0');
   return g}
 function wearN(k){if(wi(k))return wi(k);let g='';
-  g+=pa('M-44-78C-20-62 20-62 44-78L44-64C20-46-20-46-44-64Z','#ff5a4e')+pa('M14-58L32-60L36-26L18-24Z','#ff5a4e')+pa('M19-34L34-36','none',3);
+  if(k=='scarf')g+=pa('M-44-78C-20-62 20-62 44-78L44-64C20-46-20-46-44-64Z','#ff5a4e')+pa('M14-58L32-60L36-26L18-24Z','#ff5a4e')+pa('M19-34L34-36','none',3);
+  if(k=='bowtie')g+=both(pa('M0-68C9-82 27-84 27-70C27-55 9-55 0-68Z','#4a78d0')+pa('M9-70L18-73M9-66L18-63','none',2.5))+el(0,-68,6,6.5,'#6f98e6',3);
   return g}
 function wearH(w){let g='';for(const z of['face','head'])if(w[z]&&wi(w[z])){g+=wi(w[z]);w={...w,[z]:''}}
   if(w.head=='ribbon')g+=`<g transform="translate(34 -174) rotate(18)">${both(pa('M0 0C10-20 32-20 32-6C32 14 12 16 0 0Z','#ff5a4e'))}${el(0,0,8,8,'#ffc93c')}</g>`;
   if(w.face=='glasses')g+=both(el(27,-122,20,19,'#bfe9ff',5,'fill-opacity=".45"'))+pa('M-7-124Q0-130 7-124','none',5);
   if(w.head=='straw')g+=pa('M-40-172C-40-222 40-222 40-172Z','#f5d27a')+pa('M-41-180Q0-168 41-180L40-170Q0-158-40-170Z','#ff5a4e')+el(0,-166,74,12,'#f5d27a');
+  if(w.head=='crown2')g+=both(pa('M0-172C-2-214 34-218 38-172Z','#4a78d0'))+pa('M0-172V-208','none',9)+pa('M0-172V-208','none',4).replace(INK,'#ffc93c')+pa('M-42-184Q0-172 42-184L40-164Q0-152-40-164Z','#ffc93c')+el(0,-213,6.5,6.5,'#ffc93c',3)+both(el(24,-172,4,4,'#fff',2.5))+el(0,-168,5,5,'#5fb84a',2.5);
   if(w.head=='crown')g+=pa('M-36-168L-42-210L-18-192L0-220L18-192L42-210L36-168Q0-158-36-168Z','#ffc93c')+el(0,-182,6,6,'#ff5a4e',3);
   return g}
 
@@ -239,7 +249,7 @@ function draw(id,o={}){
   if(s.shell)g+=pa('M-27-52H27M-24-32H24M0-68V-14','none',2.5);
   if(s.stripe)g+=both(pa('M45-58L32-54M46-42L34-41','none',5));
   if(cl&&!wi(cl))g+=wearB(cl);
-  const sl={tee:'#fff',dress:'#ff7fa8',rain:'#ffd93c',hanbok:'#ffe58a'}[wi(cl)?'':cl]||L;
+  const sl={tee:'#fff',dress:'#ff7fa8',rain:'#ffd93c',hanbok:'#ffe58a',hanbok2:'#bfe3fa',tux:'#3d4260'}[wi(cl)?'':cl]||L;
   g+=both(s.wing?el(46,-50,12,25,s.wc||c,4,'transform="rotate(-22 46 -50)"'):el(42,-56,11,19,L,4,'transform="rotate(-32 42 -56)"')+(sl!=L?pa('M34-74Q46-78 53-62L38-52Z',sl):''));
 
   if(cl&&wi(cl))g+=wearB(cl);
@@ -370,7 +380,7 @@ function dishArt(d){
   }[key]();
   return IMG['dish/'+key]?im('dish/'+key,0,0,48,48)+put(PUT[key][0],PUT[key][1]):B[0]+put(B[1],B[2])}
 const dish=d=>`<svg viewBox="0 0 48 48" aria-hidden="true">${dishArt(d)}</svg>`;
-const accIc=a=>`<svg viewBox="${ACC[a][2]=='body'?'-75 -100 150 112':'-85 -230 170 '+(a=='scarf'?222:150)}" aria-hidden="true">${draw('bear',{wear:{[ACC[a][2]]:a}})}</svg>`;
+const accIc=a=>`<svg viewBox="${({body:'-75 -100 150 112',neck:'-80 -165 160 160',head:'-95 -262 190 190',face:'-85 -230 170 150'})[ACC[a][2]]}" aria-hidden="true">${draw('bear',{wear:{[ACC[a][2]]:a}})}</svg>`;
 
 /* 방: 벽과 바닥은 화면 밖까지 넓게 깔아 어떤 화면비도 채운다 */
 const W=(wall,wall2,floor,floor2,p)=>`<defs><pattern id="wp" width="60" height="60" patternUnits="userSpaceOnUse"><rect width="60" height="60" fill="${wall}"/>${p.replaceAll('$',wall2)}</pattern></defs><rect x="-1500" y="-1500" width="3400" height="1840" fill="url(#wp)"/><rect x="-1500" y="340" width="3400" height="1500" fill="${floor}"/><rect x="-1500" y="326" width="3400" height="16" fill="#fff" ${st()}/>`+Array.from({length:23},(_,i)=>`<path d="M${200+(i-11)*70} 342L${200+(i-11)*190} 900" stroke="${floor2}" stroke-width="4"/>`).join('');
@@ -599,7 +609,8 @@ function marketDlg(){dlg('시장',`<p style="margin:6px 0 0">가진 코인 ${S.c
 const keep=f=>{const y=D.scrollTop;f();D.scrollTop=y};
 A.buy=e=>{const k=e.dataset.k;if(S.coins<FOOD[k][1])return;S.coins-=FOOD[k][1];S.inv[k]=(S.inv[k]||0)+1;beep(784);save();hud();keep(marketDlg)};
 A.buyacc=e=>{const k=e.dataset.k;if(S.coins<ACC[k][1]||S.own.includes(k))return;S.coins-=ACC[k][1];S.own.push(k);P().wear[ACC[k][2]]=k;beep(784,988);save();hud();stage();keep(marketDlg)};
-function dressDlg(){const p=P();dlg('꾸미기',S.own.length?Object.entries(SLOT).map(([z,n])=>{const l=S.own.filter(k=>ACC[k][2]==z);return l.length?`<h3>${n}</h3><div class="grid">${l.map(k=>`<button class="item pt ${p.wear[z]==k?'on':''}" data-a="wear" data-k="${k}" aria-pressed="${p.wear[z]==k}">${mini(p.sp,{wear:{...p.wear,[z]:k}})}${ACC[k][0]}</button>`).join('')}</div>`:''}).join('')+'<p>입은 것을 다시 누르면 벗어요.</p>':'<p>아직 옷이 없어요. 꽃가게에서 코인을 벌어 시장에서 사 보세요.</p>')}
+function dressDlg(){const p=P(),on=Object.keys(SLOT).some(z=>p.wear[z]);dlg('꾸미기',S.own.length?`<p><button class="pill" data-a="bare" ${on?'':'disabled'}>모두 벗기</button></p>`+Object.entries(SLOT).map(([z,n])=>{const l=S.own.filter(k=>ACC[k][2]==z);return l.length?`<h3>${n}</h3><div class="grid"><button class="item pt ${p.wear[z]?'':'on'}" data-a="bare" data-z="${z}" aria-pressed="${!p.wear[z]}">${mini(p.sp,{wear:{...p.wear,[z]:''}})}안 입기</button>${l.map(k=>`<button class="item pt ${p.wear[z]==k?'on':''}" data-a="wear" data-k="${k}" aria-pressed="${p.wear[z]==k}">${mini(p.sp,{wear:{...p.wear,[z]:k}})}${ACC[k][0]}</button>`).join('')}</div>`:''}).join(''):'<p>아직 옷이 없어요. 꽃가게에서 코인을 벌어 시장에서 사 보세요.</p>')}
+A.bare=e=>{const w=P().wear,z=e.dataset.z;if(z)delete w[z];else for(const k in SLOT)delete w[k];beep(520);save();pet();keep(dressDlg)};
 A.wear=e=>{const k=e.dataset.k,w=P().wear,z=ACC[k][2];if(w[z]==k)delete w[z];else w[z]=k;beep(660);save();pet();keep(dressDlg)};
 
 /* ---------- 입력: 누르기와 끌기 ---------- */
