@@ -165,9 +165,11 @@ const both=f=>f+`<g transform="scale(-1 1)">${f}</g>`;
 /* ---------- GPT로 만든 그림 끼우기: images 폴더에 정해진 이름의 PNG가 있으면 그것을, 없으면 코드 그림을 쓴다 ---------- */
 const IMG={};
 /* 올릴 때 publish.py가 실제로 있는 그림 목록을 넣는다. null이면 전부 찾아본다 */
-const LIST=["animals/dog"];
+const LIST=["animals/cat", "animals/corgi", "animals/dog", "animals/otter", "animals/tit"];
 /* 강아지 그림 비율에 맞춘 코드 옷의 위치 */
 const FIT={body:'translate(-3 0)',neck:'translate(-3 0) scale(1.05 1)',face:'translate(-3.5 17) scale(1.26)',head:'translate(-3 -8) scale(1.1)'};
+/* 그림마다 눈높이나 몸통이 다르면 여기서 따로 맞춘다 */
+const FITS={corgi:{face:'translate(-.5 30) scale(1.26)'},otter:{face:'translate(-1 6) scale(1.18)',neck:'translate(-1 -6) scale(1.05 1)'},cat:{face:'translate(-2 22) scale(1.26)'},tit:{face:'translate(-4.5 20) scale(1.26)',body:'translate(-5 0) scale(1.36 1.04)',neck:'translate(-5 -3) scale(1.36 1.04)'}};
 const im=(k,x,y,w,h)=>`<image href="${IMG[k]}" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="xMidYMid slice"/>`;
 const full=k=>im(k,-125,-240,250,250),wi=k=>IMG['wear/'+k]&&full('wear/'+k);
 const mess=o=>{let g='';
@@ -196,7 +198,7 @@ function wearH(w){let g='';for(const z of['face','head'])if(w[z]&&wi(w[z])){g+=w
 function draw(id,o={}){
   const s=SP[id],c=s.c,L=s.limb||c,w=o.wear||{},cl=w.body;let g='';
   const pose=o.sleep?'-sleep':o.open?'-eat':o.sad?'-sad':o.happy?'-happy':'',pic=IMG['animals/'+id+pose]?'animals/'+id+pose:IMG['animals/'+id]?'animals/'+id:'';
-  if(pic){const at=(k,t,h)=>k?(wi(k)?h:`<g transform="${t}">${h}</g>`):'';return full(pic)+at(cl,FIT.body,cl&&wearB(cl))+at(w.neck,FIT.neck,w.neck&&wearN(w.neck))+at(w.face,FIT.face,wearH({face:w.face}))+at(w.head,FIT.head,wearH({head:w.head}))+mess(o)}
+  if(pic){const FI={...FIT,...FITS[id]},at=(k,t,h)=>k?(wi(k)?h:`<g transform="${t}">${h}</g>`):'';return full(pic)+at(cl,FI.body,cl&&wearB(cl))+at(w.neck,FI.neck,w.neck&&wearN(w.neck))+at(w.face,FI.face,wearH({face:w.face}))+at(w.head,FI.head,wearH({head:w.head}))+mess(o)}
   if(s.bat)g+=both(pa('M30-70C70-130 105-120 118-95C100-92 98-80 100-66C86-72 76-62 72-50C60-58 45-52 30-45Z','#ffb14e'));
   if(s.tail=='long')g+=pa('M40-22C90-15 95-60 78-82','none',17)+`<path d="M40-22C90-15 95-60 78-82" fill="none" stroke="${c}" stroke-width="9" stroke-linecap="round"/>`;
   if(s.tail=='curl')g+=pa('M42-35C75-40 80-70 62-70C50-68 60-50 74-58');
