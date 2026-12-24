@@ -165,7 +165,7 @@ const both=f=>f+`<g transform="scale(-1 1)">${f}</g>`;
 /* ---------- GPT로 만든 그림 끼우기: images 폴더에 정해진 이름의 PNG가 있으면 그것을, 없으면 코드 그림을 쓴다 ---------- */
 const IMG={};
 /* 올릴 때 publish.py가 실제로 있는 그림 목록을 넣는다. null이면 전부 찾아본다 */
-const LIST=["animals/bear", "animals/cat", "animals/chick", "animals/corgi", "animals/dino", "animals/dog", "animals/dragon", "animals/duck", "animals/fox", "animals/frog", "animals/hamster", "animals/koala", "animals/lion", "animals/otter", "animals/owl", "animals/panda", "animals/penguin", "animals/pig", "animals/rabbit", "animals/tiger", "animals/tit", "animals/turtle", "animals/unicorn", "dish/bake-flour", "dish/bake-none", "dish/bake-rice", "dish/boil-flour", "dish/boil-none", "dish/boil-rice", "dish/fry-flour", "dish/fry-none", "dish/fry-rice", "dish/mix-flour", "dish/mix-none", "dish/mix-rice", "egg/1", "egg/2", "egg/3", "egg/4", "egg/5", "egg/6", "flower/daisy", "flower/hydra", "flower/lily", "flower/rose", "flower/sun", "flower/tulip", "item/apple", "item/ball", "item/banana", "item/berry", "item/brush", "item/carrot", "item/corn", "item/fish", "item/flour", "item/grape", "item/greens", "item/meat", "item/mushroom", "item/noodle", "item/orange", "item/peach", "item/rice", "item/shower", "item/soap", "wear/bowtie", "wear/crown", "wear/crown2", "wear/dress", "wear/glasses", "wear/hanbok", "wear/hanbok2", "wear/overall", "wear/rain", "wear/ribbon", "wear/ribbon2", "wear/scarf", "wear/straw", "wear/tee", "wear/tux"];
+const LIST=["animals/bear", "animals/cat", "animals/chick", "animals/corgi", "animals/dino", "animals/dog", "animals/dragon", "animals/duck", "animals/fox", "animals/frog", "animals/hamster", "animals/koala", "animals/lion", "animals/otter", "animals/owl", "animals/panda", "animals/penguin", "animals/pig", "animals/rabbit", "animals/tiger", "animals/tit", "animals/turtle", "animals/unicorn", "bg/adopt", "bg/bath", "bg/going", "bg/kitchen", "bg/living", "bg/out", "bg/park", "bg/shop", "dish/bake-flour", "dish/bake-none", "dish/bake-rice", "dish/boil-flour", "dish/boil-none", "dish/boil-rice", "dish/fry-flour", "dish/fry-none", "dish/fry-rice", "dish/mix-flour", "dish/mix-none", "dish/mix-rice", "egg/1", "egg/2", "egg/3", "egg/4", "egg/5", "egg/6", "flower/daisy", "flower/hydra", "flower/lily", "flower/rose", "flower/sun", "flower/tulip", "item/apple", "item/ball", "item/banana", "item/berry", "item/brush", "item/carrot", "item/corn", "item/fish", "item/flour", "item/grape", "item/greens", "item/meat", "item/mushroom", "item/noodle", "item/orange", "item/peach", "item/rice", "item/shower", "item/soap", "wear/bowtie", "wear/crown", "wear/crown2", "wear/dress", "wear/glasses", "wear/hanbok", "wear/hanbok2", "wear/overall", "wear/rain", "wear/ribbon", "wear/ribbon2", "wear/scarf", "wear/straw", "wear/tee", "wear/tux"];
 /* 강아지 그림 비율에 맞춘 코드 옷의 위치 */
 const FIT={body:'translate(-3 0)',neck:'translate(-3 0) scale(1.05 1)',face:'translate(-3.5 17) scale(1.26)',head:'translate(-3 -8) scale(1.1)'};
 /* 그림마다 눈높이나 몸통이 다르면 여기서 따로 맞춘다 */
@@ -389,10 +389,19 @@ const tree=(x,y,k=1)=>`<g transform="translate(${x} ${y}) scale(${k})">${pa('M-9
 const cloud=(x,y,k=1)=>pa('M-50 0C-66-26-34-40-24-30C-14-56 26-50 26-28C52-36 62-4 44 0Z','#fff',0,`transform="translate(${x} ${y}) scale(${k})"`);
 const land=()=>`<defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#58bdf0"/><stop offset="1" stop-color="#d5f3ff"/></linearGradient></defs><rect x="-1500" y="-1500" width="3400" height="1500" fill="#58bdf0"/><rect x="-1500" y="-1" width="3400" height="400" fill="url(#sk)"/>${cloud(70,110)}${cloud(320,70,.8)}${cloud(-190,60,1.2)}${cloud(590,120,1.1)}${pa('M-1500 330C-900 180-500 330-200 250C0 200 150 290 300 240C500 180 700 310 1900 220V600H-1500Z','#a5dc7c',0)}<rect x="-1500" y="320" width="3400" height="1600" fill="#7cc95a"/>`;
 const house=(x,y,k=1)=>`<g transform="translate(${x} ${y}) scale(${k})">${re(-60,-90,120,90,6,'#fff3d6')+pa('M-78-84L0-150L78-84Z','#ff5a4e')+pa('M-17 0V-46Q0-62 17-46V0Z','#9a6b4f')+el(9,-24,2.5,2.5,'#ffc93c',0)+re(28,-66,22,24,4,'#bfe9ff')+re(-50,-66,22,24,4,'#bfe9ff')}</g>`;
-const room=k=>IMG['bg/'+k]&&im('bg/'+k,-312,-140,1024,683);
+/* 배경은 가로 그림 한 장. 좁은 화면에서는 조금 줄여서 물건이 잘리지 않게 한다.
+   [가장 작은 배율, 가장 큰 배율, 그림 속 기준점 x,y(0~1), 그 점을 놓을 화면 자리 x,y] */
+const VIEW={adopt:[.66,.66,.5,.38,200,138],kitchen:[.75,.82,.5,.48,208,226],living:[.68,.8,.5,.863,200,447],bath:[.66,.78,.5,.745,197,345],shop:[.62,.75,.5,.78,200,316],out:[1,1,.5,.5,200,201],park:[.68,1,.5,.73,200,340],going:[.65,1,.5,.845,150,420]};
+const zoom=k=>{const b=$('stage').getBoundingClientRect(),v=VIEW[k],vis=Math.max(400,480*b.width/(b.height||1));return v?Math.max(v[0],Math.min(v[1],vis/1024)):1};
+let zoomed=1;
+const room=k=>{if(!IMG['bg/'+k])return '';const h=im('bg/'+k,-312,-140,1024,683),row=`<g transform="matrix(-1 0 0 1 -622 0)">${h}</g><g transform="matrix(-1 0 0 1 1422 0)">${h}</g>${h}`;
+  /* 그림 위아래로 모자라는 곳은 가장자리 색을 늘려서, 타일 벽인 주방 위쪽은 뒤집은 그림으로 채운다 */
+  const edge=(y,at)=>`<svg x="-1334" y="${y}" width="3068" height="1500" viewBox="-1334 ${at} 3068 1" preserveAspectRatio="none">${row}</svg>`,v=VIEW[k],z=zoomed=zoom(k);
+  return `<g transform="translate(${v[4]-(v[2]*1024-312)*z} ${v[5]-(v[3]*683-140)*z}) scale(${z})">${k=='kitchen'?`<g transform="matrix(1 0 0 -1 0 -278)">${row}</g>`:edge(-1639,-138)}${edge(542,540)}${row}</g>`};
+const sign=()=>re(96,64,208,54,16,'#fffaf0')+`<text x="200" y="100" text-anchor="middle" font-size="27" fill="${INK}">동물 알 분양소</text>`+pa('M130 64V-600M270 64V-600');
 const BG={
  adopt:()=>W('#ffb14e','#ffa234','#e07a3c','#cc6a2f','<circle cx="15" cy="15" r="5" fill="$"/><circle cx="45" cy="45" r="5" fill="$"/>')+
-  re(96,64,208,54,16,'#fffaf0')+`<text x="200" y="100" text-anchor="middle" font-size="27" fill="${INK}">동물 알 분양소</text>`+pa('M130 64V-600M270 64V-600')+
+  sign()+
   [-230,520].map(x=>re(x,190,110,10,4,'#9a6b4f')+[0,1].map(i=>`<g transform="translate(${x+30+i*50} 190) scale(.32)">${egg(i+x%5+6)}</g>`).join('')).join(''),
  kitchen:()=>W('#ffdf7e','#ffd35c','#f28b50','#d9743c','<path d="M0 0H60M0 0V60" stroke="$" stroke-width="5"/>')+
   re(14,150,86,190,12,'#7fd6b2')+pa('M14 214H100M88 176V200M88 228V262')+re(28,170,26,20,3,'#fff',3)+
@@ -422,7 +431,7 @@ const tub=()=>pa('M68 366H332V384Q326 452 270 452H130Q74 452 68 384Z','#fff')+re
 const pot=()=>{const p=S.pot,h=p.map((f,i)=>`<g transform="translate(${262+i*15} ${158-(i%2)*12}) scale(.6)">${ico(f)}</g>`).join('');
  return `<g id="pot" data-a="pot" role="button" tabindex="0" aria-label="냄비, 재료 ${p.length}개. 누르면 마지막 재료를 꺼내요">${re(255,140,118,48,0,'transparent',0)+h+pa('M264 186H364V214Q362 228 348 228H280Q266 228 264 214Z','#ff5a4e')+pa('M258 185H370M250 198H262M366 198H378','none',6)+(cooking?pa('M290 160Q280 146 290 132M314 156Q304 140 314 126M338 160Q328 146 338 132','none',5).replace(INK,'#fff'):'')}<text x="314" y="214" font-size="18" fill="#fff" text-anchor="middle">${cooking?HOW[cooking][1]:p.length+' / '+MAX}</text></g>`};
 
-for(const k in BG)if(k!='shop'){const d=BG[k];BG[k]=()=>room(k)?room(k)+(k=='bath'?'':shade())+(k=='living'&&S.sleep?re(108,404,184,44,22,'#6d83e0')+el(200,410,86,18,'#fff',4):''):d()}
+for(const k in BG)if(k!='shop'){const d=BG[k];BG[k]=()=>room(k)?room(k)+(k=='bath'||k=='adopt'?'':shade())+(k=='adopt'?sign():'')+(k=='living'&&S.sleep?re(108,404,184,44,22,'#6d83e0')+el(200,410,86,18,'#fff',4):''):d()}
 
 /* ---------- 상태 ---------- */
 const KEY='animal-egg-v1';
@@ -462,7 +471,7 @@ function stage(){
   let f='';
   if(scr=='adopt'){
     $('bg').innerHTML=BG.adopt();
-    const nest=(x,y,k)=>`<g transform="translate(${x} ${y}) scale(${k})">${pa('M-92-26Q0 6 92-26Q84 26 0 28Q-84 26-92-26Z','#e8c069')+pa('M-70-6L-40 4M-30 14L10 4M20 16L60-2M-10-2L-34-8M40-6L72-14','none',4)}</g>`;
+    const nest=(x,y,k)=>`<g transform="translate(${x} ${y}) scale(${k})">${IMG['egg/nest']?im('egg/nest',-104,-104,208,208):pa('M-92-26Q0 6 92-26Q84 26 0 28Q-84 26-92-26Z','#e8c069')+pa('M-70-6L-40 4M-30 14L10 4M20 16L60-2M-10-2L-34-8M40-6L72-14','none',4)}</g>`;
     if(!S.pend)f=eggs.map((e,i)=>{const x=[82,200,318][i],y=i==1?420:372;return shade(x,y+17,52)+`<g data-a="egg" data-i="${i}" role="button" tabindex="0" aria-label="${i+1}번 알 고르기"><g transform="translate(${x} ${y}) scale(.74)">${egg(e)}</g></g>`+nest(x,y,.62)}).join('');
     else if(S.pend.hit<3)f=shade(200,446,100)+`<g data-a="crack" role="button" tabindex="0" aria-label="알 두드리기"><g transform="translate(200 415) scale(1.55)"><g id="egg1">${egg(S.pend.k,S.pend.hit)}</g></g></g>`+nest(200,418,1.25);
     else f=Array.from({length:16},(_,i)=>pa('M0 0L-24-600H24Z','#ffe08a',0,`opacity=".55" transform="translate(200 300) rotate(${i*22.5})"`)).join('')+shade()+`<g transform="translate(200 432)"><g class="b hop">${draw(S.pend.sp,{happy:1})}</g></g>`+`<g transform="translate(76 446) rotate(-14) scale(.8)">${pa('M-60-30L-40-50L-20-30L0-52L20-30L40-50L60-30C60-6 34 0 0 0C-34 0-60-6-60-30Z',EC[S.pend.k%6][0])}</g>`;
@@ -572,6 +581,7 @@ const A={
 function tick(dt,off){const p=P();if(!p)return;const d=off?.1:1,f=off?15:0;const dn=(k,v)=>{if(p[k]>f)p[k]=Math.max(f,p[k]-v*dt*d)};
   if(S.sleep){p.nrg=clamp(p.nrg+(off?.05:3)*dt);dn('food',.03)}else{dn('food',.06);dn('fun',.05);dn('clean',.04);dn('nrg',.03)}}
 let n=0;
+addEventListener('resize',()=>{if(IMG['bg/'+scr]&&!['park','going'].includes(scr)&&Math.abs(zoom(scr)-zoomed)>.02)stage()});
 setInterval(()=>{if(!P()||scr=='adopt'||scr=='going'||document.hidden)return;tick(1);n++;
   if(S.sleep){fx('z',250,230,1);if(P().nrg>=100){xp(8);A.wake()}}
   if(scr=='shop'&&shop&&!shop.lock&&shop.pat>0){shop.pat--;$('pat')?.setAttribute('width',146*shop.pat/40)}
@@ -644,7 +654,7 @@ const asked={},need=k=>{if(!IMG[k]&&!asked[k]){asked[k]=1;probe(k)}};
 const probe=k=>{if(LIST&&!LIST.includes(k))return;const i=new Image();i.onload=()=>{IMG[k]=i.src;clearTimeout(imT);imT=setTimeout(()=>all(),80)};i.src='images/'+k+(LIST?'.webp':'.png')};
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({S}));
 hot?.ready?hot.ready(start):start(hot?.data??{});
-[...Object.keys(SP).map(k=>'animals/'+k),...['adopt','kitchen','living','bath','shop','out','park','going'].map(k=>'bg/'+k),...[...Object.keys(FOOD),'soap','shower','brush','ball'].map(k=>'item/'+k),...Object.keys(HOW).flatMap(h=>['flour','rice','none'].map(g=>`dish/${h}-${g}`)),...Object.keys(FL).map(k=>'flower/'+k),...Object.keys(ACC).map(k=>'wear/'+k),...[1,2,3,4,5,6].map(k=>'egg/'+k)].forEach(probe);
+[...Object.keys(SP).map(k=>'animals/'+k),...['adopt','kitchen','living','bath','shop','out','park','going'].map(k=>'bg/'+k),...[...Object.keys(FOOD),'soap','shower','brush','ball'].map(k=>'item/'+k),...Object.keys(HOW).flatMap(h=>['flour','rice','none'].map(g=>`dish/${h}-${g}`)),...Object.keys(FL).map(k=>'flower/'+k),...Object.keys(ACC).map(k=>'wear/'+k),...[1,2,3,4,5,6,'nest'].map(k=>'egg/'+k)].forEach(probe);
 }
 </script>
 </body>
